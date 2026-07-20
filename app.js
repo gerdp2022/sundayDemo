@@ -7,6 +7,11 @@ const mysql = require("mysql2");
 
 let app = express();
 
+//* Step ten : //! Middleware ()
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
 // ~ Step four: Stepup db connection
 
 let myDBconnection = mysql.createConnection({
@@ -49,6 +54,68 @@ let myDBconnection = mysql.createConnection({
 // console.log(`Server is listing to port ${PORT}`);
 //   }
 // });
+
+//! Step Seven : Test API Creation
+
+app.get("/test", (req, res) => {
+  res.send("backend is working!");
+});
+
+//! Step Eight : create table
+
+app.get("/createTable", (req, res) => {
+  let tableSchema = `CREATE TABLE if not exists userInfo(
+    user_id int auto_increment,
+    user_first_name varchar(255) null,
+    user_last_name varchar(255) null,
+    user_email varchar(255) not null,
+    user_batch varchar(255) not null,
+    user_group varchar(255) not null,
+    user_course varchar(255) not null,
+    PRIMARY KEY(user_id)
+)`;
+
+  myDBconnection.query(tableSchema, (err, data, filed) => {
+    // ! err: if there is any error while excuting .. display
+    // ! data :  if ther is incoming data form db
+    //!  filed: any addational data about the incoming data
+    if (err) {
+      console.log(err);
+    } else {
+      res.send("Table Created successfully");
+    }
+  });
+});
+
+//! ~ Step nine: data insertion
+
+app.post("/createuser", (req, res) => {
+  const { firstName, lastName, email, batch, group, course } = req.body;
+
+  let insertQuery = `
+INSERT INTO userInfo(
+    user_first_name,
+    user_last_name,
+    user_email,
+    user_batch,
+    user_group,
+    user_course
+)
+VALUES (?, ?, ?, ?, ?, ?)   
+`;
+
+  myDBconnection.query(
+    insertQuery,
+    [firstName, lastName, email, batch, group, course],
+    (err, data, filed) => {
+      if (err) {
+        console.log(err);
+      } else {
+        console.log("data inserted successfully");
+      }
+    },
+  );
+});
 
 // ! Better way of db and server connection (step six and three combined)
 
