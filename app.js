@@ -7,7 +7,7 @@ const mysql = require("mysql2");
 
 let app = express();
 
-//* Step ten : //! Middleware ()
+//!~ Step ten : //! Middleware ()
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -112,6 +112,48 @@ VALUES (?, ?, ?, ?, ?, ?)
         console.log(err);
       } else {
         console.log("data inserted successfully");
+      }
+    },
+  );
+});
+
+//!~ Step  Eleven
+
+app.get("/getUserData", (req, res) => {
+  let getAllUsersQuery = `
+Select * FROM userinfo
+`;
+  myDBconnection.query(getAllUsersQuery, (err, data, filed) => {
+    if (err) {
+      console(err);
+    } else {
+      res.send(data);
+    }
+  });
+});
+
+// & if you want to select in ASC DES : SELECT * FROM userinfo ORDER BY id ASC/DESC, SELECT * FROM userinfo WHERE user_id =?
+
+// !~ Step Tweleve: Update single data
+
+app.patch("/user/:user_id", (req, res) => {
+  const { user_id } = req.params;
+  const { user_group } = req.body;
+
+  let updateQuery = `
+  UPDATE userinfo
+  SET user_group = ?
+  WHERE user_id = ?
+`;
+
+  myDBconnection.query(
+    updateQuery,
+    [user_group, user_id],
+    (err, data, filed) => {
+      if (err) {
+        console.log(err);
+      } else {
+        res.send("User Info Updated!");
       }
     },
   );
